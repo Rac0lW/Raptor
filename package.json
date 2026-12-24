@@ -1,0 +1,16 @@
+{
+  "name": "raptor-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serves an Eagle library to Raptor without Eagle, read-only",
+  "license": "SEE LICENSE IN LICENSE",
+  "bin": {
+    "raptor-server": "server/cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

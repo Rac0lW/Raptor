@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raptor 技术支持 · Support</title>
+    <meta name="description" content="Connect Raptor to your Eagle library, fix common problems, and get help.">
+    <style>
+        :root { color-scheme: light dark; --text: #1d1d1f; --muted: #62626a; --line: #d9d9de; --page: #fff; --link: #0062c4; }
+        @media (prefers-color-scheme: dark) {
+            :root { --text: #f0f0f2; --muted: #a2a2aa; --line: #38383d; --page: #161618; --link: #6cb2ff; }
+        }
+        body { margin: 0 auto; padding: 48px 20px 64px; max-width: 680px; background: var(--page); color: var(--text); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; overflow-wrap: break-word; }
+        nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
+        h1 { margin: 24px 0 4px; font-size: 32px; line-height: 1.25; }
+        h2 { margin: 32px 0 8px; font-size: 20px; line-height: 1.4; }
+        p, ul, ol { margin: 0 0 12px; }
+        ul, ol { padding-left: 24px; }
+        li { margin-bottom: 6px; }
+        a { color: var(--link); }
+        .muted { color: var(--muted); font-size: 15px; }
+        section + section { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="#zh">中文</a>
+        <a href="#en" lang="en">English</a>
+        <a href="privacy.html">隐私政策 · Privacy</a>
+    </nav>
+    <main>
+        <section id="zh">
+            <h1>技术支持</h1>
+            <p>Raptor 是 iPhone 和 iPad 上的 Eagle 资料库浏览器，需要 iOS 或 iPadOS 18 及以上版本。</p>
+
+            <h2>连接电脑</h2>
+            <ol>
+                <li>在电脑上安装 Eagle 4.0 Build 21 或更高版本。</li>
+                <li>下载 <a href="https://github.com/Rac0lW/Raptor/releases/latest">Raptor.eagleplugin</a>，在 Eagle 运行时双击安装。</li>
+                <li>在 Eagle 里按 P 打开插件面板，在“服务”标签页打开 Raptor。</li>
+                <li>选择局域网、Tailscale 或 EasyTier，再用手机上的 Raptor 扫描二维码。</li>
+            </ol>
+
+            <h2>打开文件夹</h2>
+            <p>添加资料库时选择“选择资料库文件夹”，再选中本机、iCloud 云盘、外接磁盘或文件服务器上的 <code>.library</code> 文件夹。这种方式不需要电脑开机，Raptor 只读取，不会改动资料库，因此不能评分。</p>
+
+            <h2>连不上电脑</h2>
+            <ul>
+                <li>确认 Eagle 正在运行，手机和电脑在同一 Wi-Fi 或同一 VPN 网络。</li>
+                <li>在 iOS“设置”的“隐私与安全性 › 本地网络”里允许 Raptor。</li>
+                <li>在 Windows 防火墙提示时允许 Eagle。插件使用端口 41597。</li>
+                <li>电脑地址变了，或重置过配对，请重新打开插件并再次扫码。</li>
+            </ul>
+
+            <h2>iCloud 资料库加载慢或不完整</h2>
+            <p>素材可能还没有从 iCloud 下载。请保持联网，稍后在 Raptor 里下拉刷新，并确认电脑上的 iCloud 已完成同步。</p>
+
+            <h2>恢复购买</h2>
+            <p>Raptor Pro 是一次性买断。换机或重装后，用购买时的 Apple 账户登录 App Store，打开 Raptor Pro 页面，轻点“恢复购买”。如需退款，请前往 <a href="https://reportaproblem.apple.com">Apple 的退款页面</a>。</p>
+
+            <h2>反馈问题</h2>
+            <p>请在 <a href="https://github.com/Rac0lW/Raptor/issues">GitHub Issues</a> 描述问题，并附上 iOS 版本、Raptor 版本和连接方式。Issues 是公开的，请勿附上配对链接或二维码，它们可以打开你的资料库。</p>
+        </section>
+        <section id="en" lang="en">
+            <h1>Support</h1>
+            <p>Raptor is an iPhone and iPad viewer for Eagle libraries. It needs iOS or iPadOS 18 or later.</p>
+
+            <h2>Connect to a computer</h2>
+            <ol>
+                <li>Install Eagle 4.0 Build 21 or later on the computer.</li>
+                <li>Download <a href="https://github.com/Rac0lW/Raptor/releases/latest">Raptor.eagleplugin</a> and double-click it with Eagle open.</li>
+                <li>Press P in Eagle to open the plugin panel, then open Raptor from the Service tab.</li>
+                <li>Choose Local network, Tailscale, or EasyTier, then scan the QR code with Raptor on your phone.</li>
+            </ol>
+
+            <h2>Open a folder</h2>
+            <p>When you add a library, choose to open a library folder, then pick a <code>.library</code> folder on the device, in iCloud Drive, on an external disk, or on a file server. The computer can stay off. Raptor only reads the folder and never changes it, so you can’t rate items there.</p>
+
+            <h2>Can’t reach the computer</h2>
+            <ul>
+                <li>Check that Eagle is running, and that the phone and computer are on the same Wi-Fi or VPN network.</li>
+                <li>Allow Raptor in iOS Settings under Privacy &amp; Security › Local Network.</li>
+                <li>Allow Eagle when Windows Firewall asks. The plugin uses port 41597.</li>
+                <li>If the computer’s address changed or the pairing was reset, open the plugin and scan the code again.</li>
+            </ul>
+
+            <h2>An iCloud library is slow or incomplete</h2>
+            <p>Some files may not have been downloaded from iCloud yet. Stay online, pull down in Raptor to refresh, and check that iCloud has finished syncing on the computer.</p>
+
+            <h2>Restore a purchase</h2>
+            <p>Raptor Pro is a one-time purchase. On a new device or after reinstalling, sign in to the App Store with the Apple Account that bought it, open the Raptor Pro screen, and tap Restore Purchases. For a refund, use <a href="https://reportaproblem.apple.com">Apple’s refund page</a>.</p>
+
+            <h2>Report a problem</h2>
+            <p>Open a <a href="https://github.com/Rac0lW/Raptor/issues">GitHub issue</a> with your iOS version, Raptor version, and how you connect. Issues are public, so don’t include your pairing link or QR code: they open your library.</p>
+        </section>
+    </main>
+</body>
+</html>

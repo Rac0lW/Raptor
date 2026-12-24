@@ -1,0 +1,18 @@
+{
+    "id": "ZXMJ3Q4DLAOY8",
+    "version": "1.0.1",
+    "platform": "all",
+    "arch": "all",
+    "name": "Raptor",
+    "logo": "/logo.png",
+    "keywords": ["iPhone", "iOS", "mobile", "phone", "pair", "QR"],
+    "devTools": false,
+    "main": {
+        "serviceMode": true,
+        "url": "index.html",
+        "width": 780,
+        "height": 540,
+        "minWidth": 680,
+        "minHeight": 500
+    }
+}

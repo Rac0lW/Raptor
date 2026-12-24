@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raptor</title>
+    <style>
+        :root {
+            --line: rgba(128, 128, 128, 0.35);
+            --accent: #2d7ff9;
+            --problem: #e5484d;
+            font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        body { margin: 0; background: Canvas; color: CanvasText; }
+        main { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: start; }
+        main > section { display: grid; gap: 16px; }
+        h1 { font-size: 20px; margin: 0; }
+        p { margin: 0; }
+        .muted, .mode small, #link { opacity: 0.7; }
+        fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+        legend { font-weight: 600; margin-bottom: 8px; }
+        .mode { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+        .mode:has(input:checked) { border-color: var(--accent); }
+        .mode input { margin: 3px 0 0; grid-row: span 2; accent-color: var(--accent); }
+        .field { display: grid; gap: 4px; }
+        .field span { font-weight: 600; }
+        select, input[type="text"] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: Field; color: FieldText; }
+        #status.problem { color: var(--problem); }
+        #pairing { display: grid; gap: 8px; justify-items: center; }
+        #pairing[hidden] { display: none; }
+        #qr { width: 100%; }
+        #qr svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+        #link { font: 12px ui-monospace, Menlo, Consolas, monospace; word-break: break-all; user-select: text; }
+        button { font: inherit; justify-self: start; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: ButtonFace; color: ButtonText; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <section>
+            <h1>Pair an iPhone</h1>
+            <p class="muted">Paired phones can browse this library with Raptor and rate items. They cannot change anything else.</p>
+
+            <fieldset>
+                <legend>Connect over</legend>
+                <label class="mode"><input type="radio" name="mode" value="local"> Local network <small>Phone on the same Wi-Fi as this PC</small></label>
+                <label class="mode"><input type="radio" name="mode" value="tailscale"> Tailscale <small>Phone and PC in the same tailnet</small></label>
+                <label class="mode"><input type="radio" name="mode" value="easytier"> EasyTier <small>Phone and PC in the same EasyTier network</small></label>
+            </fieldset>
+
+            <label class="field"><span id="address-label">Address</span><select id="address"></select></label>
+            <label class="field"><span id="name-label">Host name</span><input type="text" id="name" spellcheck="false"></label>
+            <p id="hint" class="muted"></p>
+        </section>
+
+        <section>
+            <p id="status" role="status"></p>
+            <div id="pairing" hidden>
+                <div id="qr"></div>
+                <p id="link"></p>
+            </div>
+            <button id="reset">Reset pairing</button>
+        </section>
+    </main>
+    <script src="js/pairing.js"></script>
+</body>
+</html>
