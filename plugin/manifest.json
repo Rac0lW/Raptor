@@ -1,18 +1,18 @@
 {
-    "id": "ZXMJ3Q4DLAOY8",
+    "id": "ba9eacd4-1861-41f5-a21b-fcc50af57665",
     "version": "1.0.1",
     "platform": "all",
     "arch": "all",
     "name": "Raptor",
     "logo": "/logo.png",
-    "keywords": ["iPhone", "iOS", "mobile", "phone", "pair", "QR"],
+    "keywords": ["Raptor", "iPhone", "iPad", "iOS", "mobile", "Tailscale", "EasyTier", "QR"],
     "devTools": false,
     "main": {
         "serviceMode": true,
         "url": "index.html",
-        "width": 780,
-        "height": 540,
-        "minWidth": 680,
-        "minHeight": 500
+        "width": 820,
+        "height": 560,
+        "minWidth": 700,
+        "minHeight": 520
     }
 }

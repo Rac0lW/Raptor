@@ -12,8 +12,8 @@ const qrcode = require('../plugin/vendor/qrcode.js');
 const { Library } = require('./library.js');
 const { examine, describe } = require('./doctor.js');
 
-// Next to the plugin's 41597, so both can run.
-const DEFAULT_PORT = '41598';
+// Next to the plugin's 47900, so both can run.
+const DEFAULT_PORT = '47901';
 const TOKEN_FILE = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'raptor-server', 'token');
 
 const USAGE = `Usage:

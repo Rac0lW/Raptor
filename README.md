@@ -1,6 +1,8 @@
 # Raptor Plugin
 
-An [Eagle](https://eagle.cool) plugin that lets the Raptor iOS app reach Eagle over a local network, Tailscale, or EasyTier, and serves the library's thumbnails and files. Phones can only read the library and rate items. The plugin runs in the background whenever Eagle runs, on port `41597` of every network the PC is on.
+**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+
+An [Eagle](https://eagle.cool) plugin that lets the Raptor iOS app reach Eagle over a local network, Tailscale, or EasyTier, and serves the library's thumbnails and files. Phones can only read the library and rate items. The plugin runs in the background whenever Eagle runs, on port `47900` of every network the PC is on.
 
 ## Install
 
@@ -24,7 +26,7 @@ The page then shows the pairing QR code and link. **Reset pairing** disconnects 
 
 ```sh
 npm link                                        # once, in this folder
-raptor-server serve ~/Pictures/My.library       # serves on port 41598 until you stop it
+raptor-server serve ~/Pictures/My.library       # serves on port 47901 until you stop it
 raptor-server pair                              # shows the pairing QR code; --host picks another address
 raptor-server reset                             # disconnects every paired phone
 raptor-server doctor ~/Pictures/My.library      # lists conflict copies and incomplete items
@@ -41,3 +43,7 @@ Run `node --test` with Node.js 20 or later.
 1. Raise `version` in `plugin/manifest.json`.
 2. Choose **Pack Plugin** from the plugin's `…` menu in Eagle's **Development** tab.
 3. Attach the `.eagleplugin` file to a GitHub release, and submit it to the Eagle plugin store with the texts in [docs/plugin-store-listing.md](docs/plugin-store-listing.md).
+
+## Acknowledgments
+
+Originally derived from [Talon-Plugin](https://github.com/shana0440/Talon-Plugin) by `kwguo` (MIT License). QR code generation uses [qrcode-generator](plugin/vendor/LICENSE-qrcode.txt) by Kazuhiko Arase (MIT License).

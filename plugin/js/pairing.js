@@ -2,25 +2,25 @@
 
 const MODES = {
     local: {
-        addressLabel: 'Address',
+        addressLabel: 'Local network address',
         nameLabel: 'Host name (optional)',
-        namePlaceholder: 'my-pc.local',
-        hint: 'Your phone must be on the same network. Type a host name only if it points to the address above.',
-        missing: 'This PC has no local network address. Connect it to your Wi-Fi or Ethernet.',
+        namePlaceholder: 'studio-mac.local',
+        hint: 'Keep your iPhone or iPad on the same Wi-Fi network. Only enter a host name if it resolves to the address selected above.',
+        missing: 'No local network address was detected. Connect this computer to Wi-Fi or Ethernet, then reopen this window.',
     },
     tailscale: {
         addressLabel: 'Tailscale address',
         nameLabel: 'MagicDNS name (optional)',
-        namePlaceholder: 'my-pc.tailnet-name.ts.net',
-        hint: 'Your phone must be signed in to the same tailnet.',
-        missing: 'This PC has no Tailscale address. Start Tailscale and sign in.',
+        namePlaceholder: 'studio-mac.tailnet-name.ts.net',
+        hint: 'Sign in to the same tailnet on both devices. Use a MagicDNS name if you prefer a stable address.',
+        missing: 'No Tailscale address was found on this computer. Start Tailscale and sign in, then try again.',
     },
     easytier: {
         addressLabel: 'EasyTier address',
         nameLabel: 'Host name (optional)',
-        namePlaceholder: 'my-pc.et.net',
-        hint: 'Your phone must be in the same EasyTier network. If another VPN is listed too, pick the EasyTier address.',
-        missing: 'This PC has no EasyTier address starting with 10. Start EasyTier and join your network.',
+        namePlaceholder: 'studio-mac.et.net',
+        hint: 'Join the same EasyTier network on both devices. If another VPN tunnel is listed, select the EasyTier address.',
+        missing: 'No EasyTier 10.x tunnel address was found. Start EasyTier and join your network, then try again.',
     },
 };
 
@@ -29,6 +29,7 @@ const LIGHT_THEMES = ['LIGHT', 'LIGHTGRAY'];
 function followTheme(theme) {
     const name = String(theme).toUpperCase();
     const dark = name === 'AUTO' ? eagle.app.isDarkColors() : !LIGHT_THEMES.includes(name);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 }
 
@@ -49,14 +50,28 @@ eagle.onPluginCreate((plugin) => {
         findItem: (id) => eagle.item.getById(id),
     });
     let listening = false;
+    let currentLink = '';
+    let copyTimer = null;
     let applying = Promise.resolve();
 
     const $ = (id) => document.getElementById(id);
     const page = {
         modes: document.querySelectorAll('input[name="mode"]'),
-        address: $('address'), addressLabel: $('address-label'),
-        name: $('name'), nameLabel: $('name-label'), hint: $('hint'),
-        status: $('status'), pairing: $('pairing'), qr: $('qr'), link: $('link'), reset: $('reset'),
+        address: $('address'),
+        addressLabel: $('address-label'),
+        name: $('name'),
+        nameLabel: $('name-label'),
+        hint: $('hint'),
+        pill: $('status-pill'),
+        pillText: $('status-pill-text'),
+        endpoint: $('endpoint'),
+        status: $('status'),
+        problemBox: $('problem-box'),
+        pairing: $('pairing'),
+        qr: $('qr'),
+        link: $('link'),
+        copy: $('copy'),
+        reset: $('reset'),
     };
 
     page.modes.forEach((radio) => radio.addEventListener('change', () => {
@@ -70,6 +85,14 @@ eagle.onPluginCreate((plugin) => {
     page.name.addEventListener('input', () => {
         settings.name[settings.mode] = page.name.value.trim();
         saveAndApply();
+    });
+    page.copy.addEventListener('click', async () => {
+        if (!currentLink) return;
+        const copied = await copyText(currentLink);
+        if (!copied) return;
+        clearTimeout(copyTimer);
+        page.copy.textContent = 'Copied!';
+        copyTimer = setTimeout(() => { page.copy.textContent = 'Copy link'; }, 1800);
     });
     page.reset.addEventListener('click', () => {
         if (!confirm('Every paired phone will be disconnected and must scan the new code. Reset pairing?')) return;
@@ -100,7 +123,13 @@ eagle.onPluginCreate((plugin) => {
 
         page.modes.forEach((radio) => { radio.checked = radio.value === settings.mode; });
         page.addressLabel.textContent = mode.addressLabel;
-        page.address.replaceChildren(...choices.map((choice) => new Option(choice.label, choice.address, false, choice.address === address)));
+        if (choices.length > 0) {
+            page.address.disabled = false;
+            page.address.replaceChildren(...choices.map((choice) => new Option(choice.label, choice.address, false, choice.address === address)));
+        } else {
+            page.address.disabled = true;
+            page.address.replaceChildren(new Option('No address available', '', true, true));
+        }
         page.nameLabel.textContent = mode.nameLabel;
         page.name.placeholder = mode.namePlaceholder;
         if (document.activeElement !== page.name) page.name.value = settings.name[settings.mode] || '';
@@ -108,35 +137,76 @@ eagle.onPluginCreate((plugin) => {
 
         if (!listening) {
             try {
-                // All interfaces, so the phone can reach the PC on any address (Wi-Fi, Tailscale, host name).
+                // All interfaces, so the phone can reach the PC on any address (Wi-Fi, Tailscale, EasyTier, host name).
                 await server.listen('0.0.0.0');
                 listening = true;
                 eagle.log.info(`Raptor: listening on 0.0.0.0:${PORT}`);
             } catch (error) {
                 eagle.log.error(`Raptor: cannot listen on port ${PORT}: ${error.message}`);
-                return showProblem(error.code === 'EADDRINUSE'
-                    ? `Port ${PORT} is used by another program. Close it, then reopen this window.`
-                    : `Cannot listen on port ${PORT}: ${error.message}`);
+                return showProblem(
+                    error.code === 'EADDRINUSE'
+                        ? `Port ${PORT} is already in use by another program. Close it, then reopen this window.`
+                        : `Cannot listen on port ${PORT}: ${error.message}`,
+                    'error',
+                    `Port ${PORT} busy`,
+                );
             }
         }
-        if (!address) return showProblem(mode.missing);
+        if (!address) return showProblem(mode.missing, 'warn', `Port ${PORT} · No address`);
 
-        const baseURL = `http://${settings.name[settings.mode] || address}:${PORT}`;
-        const link = `raptor://connect?url=${encodeURIComponent(baseURL)}&token=${settings.token}`;
+        const host = settings.name[settings.mode] || address;
+        const baseURL = `http://${host}:${PORT}`;
+        currentLink = `raptor://connect?url=${encodeURIComponent(baseURL)}&token=${settings.token}`;
+
         const qr = qrcode(0, 'M');
-        qr.addData(link);
+        qr.addData(currentLink);
         qr.make();
-        page.qr.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: 'Pairing QR code' });
-        page.link.textContent = link;
-        page.status.textContent = `Listening on port ${PORT} on every network of this PC. The code connects to ${settings.name[settings.mode] || address}.`;
+        page.qr.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true, alt: 'Pairing QR code' });
+        page.link.textContent = currentLink;
+        page.endpoint.textContent = `${host}:${PORT}`;
+        page.pill.dataset.state = 'ok';
+        page.pillText.textContent = `Listening · :${PORT}`;
+        page.status.textContent = '';
         page.status.classList.remove('problem');
+        page.problemBox.hidden = true;
         page.pairing.hidden = false;
+        page.copy.disabled = false;
     }
 
-    function showProblem(text) {
+    function showProblem(text, state, pillLabel) {
+        currentLink = '';
+        page.endpoint.textContent = '';
+        page.pill.dataset.state = state;
+        page.pillText.textContent = pillLabel;
         page.status.textContent = text;
         page.status.classList.add('problem');
         page.pairing.hidden = true;
+        page.problemBox.hidden = false;
+        page.copy.disabled = true;
+    }
+
+    async function copyText(text) {
+        try {
+            if (typeof eagle !== 'undefined' && eagle.clipboard && typeof eagle.clipboard.writeText === 'function') {
+                eagle.clipboard.writeText(text);
+                return true;
+            }
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+        } catch {
+            // Fall back to execCommand below.
+        }
+        const box = document.createElement('textarea');
+        box.value = text;
+        box.style.position = 'fixed';
+        box.style.opacity = '0';
+        document.body.appendChild(box);
+        box.select();
+        const ok = document.execCommand('copy');
+        box.remove();
+        return ok;
     }
 
     function loadSettings() {

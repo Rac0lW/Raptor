@@ -16,7 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { pipeline } = require('stream');
 
-const PORT = 41597;
+const PORT = 47900;
 const EAGLE_API = { host: '127.0.0.1', port: 41595 };
 
 // The Eagle calls a phone may make. Anything else could change the library or import any file of this PC.
